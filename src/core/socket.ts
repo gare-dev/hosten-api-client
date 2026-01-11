@@ -2,8 +2,6 @@ import { Socket } from "socket.io-client";
 import TokenManager from "../services/token-manager";
 import { io } from "socket.io-client";
 import { envs } from "../config/envs";
-import { EventEmitter } from "events";
-
 
 export class SocketService {
     private socket?: Socket
@@ -14,7 +12,7 @@ export class SocketService {
 
     async connect() {
         this.socket = io(envs.CORE_SOCKET_URL, {
-            extraHeaders: {
+            auth: {
                 token: this.tokenManager.get()
             }
         });
@@ -36,7 +34,7 @@ export class SocketService {
         this.socket.on(event, callback);
     }
 
-    private onTokenUpdated = (token: string) => {
+    private onTokenUpdated = async (token: string) => {
         if (!this.socket) return;
 
         this.socket.auth = { token };
