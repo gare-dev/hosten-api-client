@@ -25,7 +25,6 @@ export class SocketCommandListener {
             this.socketService.emitEvent("server-command-result", {
                 commandId: data.commandId,
                 status: "error",
-                // error: err.message
             });
         }
     }

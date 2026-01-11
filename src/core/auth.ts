@@ -14,7 +14,6 @@ export class AuthService {
                 clientId: this.clientId,
                 clientSecret: this.clientSecret
             })
-
             return token
         } catch (error) {
             throw error

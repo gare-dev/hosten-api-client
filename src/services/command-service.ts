@@ -1,3 +1,4 @@
+import { mapPm2Process } from "../infra/pm2/pm2-mapper";
 import { PM2CommandType } from "../types/command-type";
 import { pm2Service } from "./pm2-service";
 
@@ -8,7 +9,7 @@ export class PM2CommandServiceClass {
         try {
             switch (data.type) {
                 case "PM2_LIST":
-                    return await pm2Service.list();
+                    return (await pm2Service.list() as []).map(mapPm2Process)
 
                 case "PM2_RESTART":
                     return await pm2Service.restart(data.payload.app!);

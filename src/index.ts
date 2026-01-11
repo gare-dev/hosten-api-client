@@ -7,6 +7,12 @@ import { SocketService } from "./core/socket";
 import LifecycleService from "./services/lifecycle";
 import TokenManager from "./services/token-manager";
 
+const RETRY_DELAY = 10000;
+
+function sleep(ms: number) {
+    return new Promise(resolve => setTimeout(resolve, ms));
+}
+
 async function bootstrap() {
     const tokenManager = new TokenManager()
     const api = createApiInstace(envs.BASE_URL)
@@ -20,10 +26,10 @@ async function bootstrap() {
     const heartbeat = new HeartbeatService(socketService)
     const PM2CommandListener = new SocketCommandListener(socketService)
 
-    lifecycle.start()
-
     const token = await authService.authenticate()
     tokenManager.set(token)
+
+    lifecycle.start()
 
     await socketService.connect()
 
@@ -34,8 +40,22 @@ async function bootstrap() {
     })
 }
 
-try {
-    bootstrap()
-} catch (error) {
-    console.error("Error during bootstrap:", error);
+async function startWithRetry() {
+    while (true) {
+        try {
+            console.log("Starting connection...");
+            await bootstrap();
+            console.log("Connected successfully!");
+            break;
+        } catch (error) {
+            console.error("Error connecting.");
+            console.log(`Trying to reconnect in ${RETRY_DELAY / 1000} seconds...`);
+            await sleep(RETRY_DELAY);
+        }
+    }
 }
+
+startWithRetry().catch((error) => {
+    console.error("Erro fatal não capturado:", error);
+    process.exit(1);
+});
