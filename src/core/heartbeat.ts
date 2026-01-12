@@ -13,7 +13,7 @@ class HeartbeatService extends EventEmitter {
                 memory: process.memoryUsage().rss,
                 timestamp: Date.now(),
             });
-        }, 15_000);
+        }, 30_000);
     }
 }
 
